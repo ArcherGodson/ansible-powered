@@ -1,6 +1,6 @@
 # ansible-powered
 
-Current version: `0.24.2`
+Current version: `0.24.3`
 
 TUI-first workspace for understanding and operating existing infrastructure
 managed through Ansible and SSH-accessible systems.

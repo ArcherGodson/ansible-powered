@@ -1559,8 +1559,23 @@ class InfrastructureApp(App[None]):
             if not field.startswith("fact:"):
                 continue
             value = host_field_value(host, field, self.settings, facts_by_host)
+            self._ensure_column_width(field, value)
             for row_key in self.host_row_keys.get(host.name, set()):
                 self.table.update_cell(row_key, field, value)
+
+    def _ensure_column_width(self, field: str, value: str) -> None:
+        if self.table is None:
+            return
+
+        for column_key, column in self.table.columns.items():
+            if column_key.value != field:
+                continue
+            width = _bounded_column_width(field, max(len(FIELD_LABELS[field]), len(value)))
+            if width > column.width:
+                column.width = width
+                self.table._require_update_dimensions = True
+                self.table.refresh()
+            return
 
     def _schedule_fact_rebuild(self) -> None:
         if self.pending_fact_rebuild_task is not None and not self.pending_fact_rebuild_task.done():
@@ -1779,9 +1794,13 @@ def _column_width(
         (len(host_field_value(host, field, settings, facts_by_host)) for host in hosts),
         default=0,
     )
-    minimum = COLUMN_MIN_WIDTHS.get(field, label_width)
+    return _bounded_column_width(field, max(label_width, value_width))
+
+
+def _bounded_column_width(field: str, desired_width: int) -> int:
+    minimum = COLUMN_MIN_WIDTHS.get(field, len(FIELD_LABELS[field]))
     maximum = COLUMN_MAX_WIDTHS.get(field, DEFAULT_COLUMN_MAX_WIDTH)
-    return min(max(label_width, value_width, minimum), maximum)
+    return min(max(desired_width, minimum), maximum)
 
 
 def _became_reachable(previous: HostStatus, current: HostStatus) -> bool:
