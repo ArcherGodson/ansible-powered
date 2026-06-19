@@ -1,0 +1,28 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "ansible-powered"
+dynamic = ["version"]
+description = "TUI-first workspace for interpreting Ansible-managed infrastructure."
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+  "rich>=13.7",
+  "textual>=0.86",
+]
+
+[project.optional-dependencies]
+dev = [
+  "pytest>=8.0",
+]
+
+[project.scripts]
+ansible-powered = "ansible_powered.app:main"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.hatch.version]
+path = "src/ansible_powered/__init__.py"
